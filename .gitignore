@@ -1,0 +1,9 @@
+
+agents/
+codex_home/
+papers/*.pdf
+scratch.md
+
+**/*.swp
+.pi/
+**/__pycache__/

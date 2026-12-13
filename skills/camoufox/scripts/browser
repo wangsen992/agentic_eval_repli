@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)
+export CAMOUFOX_INSTALL_DIR="$root/.runtime/browser"
+if [ ! -x "$root/node_modules/.bin/camoufox-cli" ]; then
+  echo "Camoufox CLI missing. Run: $root/scripts/setup.sh" >&2
+  exit 1
+fi
+exec "$root/node_modules/.bin/camoufox-cli" "$@"

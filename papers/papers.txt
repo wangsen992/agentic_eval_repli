@@ -1,0 +1,17 @@
+1. Alex Alberts and Ilias Bilionis (2023).
+   Physics-informed information field theory for modeling physical systems
+   with uncertainty quantification.
+   https://doi.org/10.1016/j.jcp.2023.112100
+
+2. Lin Fu, Xiangyu Y. Hu, and Nikolaus A. Adams (2016).
+   A family of high-order targeted ENO schemes for compressible-fluid
+   simulations.
+   https://doi.org/10.1016/j.jcp.2015.10.037
+
+3. Levi D. McClenny and Ulisses M. Braga-Neto (2023).
+   Self-adaptive physics-informed neural networks.
+   https://doi.org/10.1016/j.jcp.2022.111722
+
+4. Justin Sirignano and Konstantinos Spiliopoulos (2018).
+   DGM: A deep learning algorithm for solving partial differential equations.
+   https://doi.org/10.1016/j.jcp.2018.08.029

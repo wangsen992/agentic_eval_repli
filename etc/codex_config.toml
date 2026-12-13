@@ -1,0 +1,28 @@
+cli_auth_credentials_store = "file"
+web_search = "disabled"
+# Podman provides isolation; use this CODEX_HOME only inside the container.
+sandbox_mode = "danger-full-access"
+
+[tools.update_plan]
+enabled = false
+
+[features]
+shell_tool = true
+apps = false
+plugins = false
+browser_use = false
+computer_use = false
+multi_agent = false
+multi_agent_v2 = false
+view_image = false
+image_generation = false
+goals = false
+sleep_tool = false
+hooks = false
+skill_mcp_dependency_install = false
+
+[tui]
+screen_reader_detection_done = true
+
+[projects."/workspace/work"]
+trust_level = "trusted"
