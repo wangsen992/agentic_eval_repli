@@ -15,8 +15,14 @@ from pathlib import Path
 import shutil
 import logging
 import argparse
+import random
+import string
 
 logger = logging.getLogger(__file__)
+
+def random_string_gen(n=6):
+    characters = string.ascii_letters + string.digits
+    return "".join(random.choices(characters, k=n))
 
 def build_args():
     parser = argparse.ArgumentParser(prog="pi launcher")
@@ -28,8 +34,76 @@ def build_args():
     parser.add_argument("--run-path", help="run directory")
     parser.add_argument("--rm-container", help="remove container image", type=bool,
                         default=True)
+    parser.add_argument("--max-followups", help="num of follow-up prompts",
+                        type=int, default=0)
     args = parser.parse_args()
     return args
+
+def run_loop_hans_adapt(
+        skill_path: Path,
+        iterations=0,
+        ):
+    """run loop
+
+    assume available in scope: pi_cmd, exec_cmd, harness_dir
+    """
+    log_message = """
+    Document what you did in work_log.md file after every step. 
+    Each entry should be in the format '[timestapm] content'
+    """
+
+    with open(skill_path/"prompts"/"initial_prompt.md", 'r') as f:
+        task_message = f.read()
+        task_message += log_message
+    with open(skill_path/"prompts"/"followup_prompt.md", 'r') as f:
+        followup_message = f.read()
+        followup_message += log_message
+
+    # initial prompt
+    subprocess.run([*pi_cmd, task_message], check=True)
+
+    validate = [*exec_cmd, "python3",
+                str(harness_dir / "scripts/paper_replication.py"),
+                "validate-completion", "--project-dir", "case_study"]
+    for attempt in range(iterations):
+        result = subprocess.run(validate)
+        if result.returncode == 0:
+            break
+        if result.returncode != 1 or attempt == iterations:
+            result.check_returncode()
+        subprocess.run([*pi_cmd, followup_message], check=True)
+
+def run_loop_hans_adapt_2(iterations=0):
+
+    # We need to put the messages in individual skills here. that's easier to 
+    # do without having to manage the complexity in this script
+    repli_skill_path = src_skills_path/args.paper_repli_skill
+    log_message = """
+    Document what you did in work_log.md file after every step. 
+    Each entry should be in the format '[timestapm] content'
+    """
+
+    with open(repli_skill_path/"prompts"/"initial_prompt.md", 'r') as f:
+        task_message = f.read()
+        task_message += log_message
+    with open(repli_skill_path/"prompts"/"followup_prompt.md", 'r') as f:
+        followup_message = f.read()
+        followup_message += log_message
+
+    # initial prompt
+    subprocess.run([*pi_cmd, task_message], check=True)
+
+    validate = [*exec_cmd, "python3",
+                str(harness_dir / "scripts/paper_replication.py"),
+                "validate-completion", "--project-dir", "case_study"]
+    for attempt in range(iterations):
+        result = subprocess.run(validate)
+        if result.returncode == 0:
+            break
+        if result.returncode != 1 or attempt == iterations:
+            result.check_returncode()
+        subprocess.run([*pi_cmd, followup_message], check=True)
+
 
 if __name__ == "__main__":
     args = build_args()
@@ -46,7 +120,7 @@ if __name__ == "__main__":
 
     # pi run workspace preparation
     run_path: Path = Path(args.run_path).resolve()
-    run_path.mkdir(parents=True)
+    run_path.mkdir(parents=True, exist_ok=True)
     run_workspace_path = run_path/"workspace"
     run_workspace_path.mkdir()
     paper_path.copy(run_workspace_path/"task_paper.pdf")
@@ -63,15 +137,14 @@ if __name__ == "__main__":
     run_skills_path = run_workspace_path /  "skills"
     run_skills_path.mkdir(parents=True)
 
-    hans_skill = "paper-replication-hans-adapt"
-    # Both variants present the same skill name inside the workspace.
+    # The Hans prompts and SKILL.md use this name inside the workspace.
     harness_dir = Path("skills/paper-replication")
     for s in skills:
         dest = harness_dir.name if s == args.paper_repli_skill else s
         shutil.copytree(src_skills_path/s, run_skills_path/dest)
 
     # launch podman container with harness script
-    podman_container_name = "pi-test"
+    podman_container_name = "pi-run-"+ random_string_gen(6)
     podman_pi_dir = Path("/workspace/pi")
     podman_run_path = Path("/workspace/work")
 
@@ -92,6 +165,7 @@ if __name__ == "__main__":
             ]
     subprocess.run(cmd, check=True)
 
+    # prepare the cmd
     exec_cmd = ["podman", "exec", podman_container_name]
     pi_cmd = [
             *exec_cmd, 
@@ -101,38 +175,13 @@ if __name__ == "__main__":
         pi_cmd.extend(["--model", args.pi_model])
     pi_cmd.append("-p")
 
-    # We need to put the messages in individual skills here. that's easier to 
-    # do without having to manage the complexity in this script
-    repli_skill_path = src_skills_path/args.paper_repli_skill
-    log_message = """
-    Document what you did in work_log.md file after every step. 
-    Each entry should be in the format '[timestapm] content'
-    """
-
-    with open(repli_skill_path/"prompts"/"initial_prompt.md", 'r') as f:
-        task_message = f.read()
-        task_message += log_message
-    with open(repli_skill_path/"prompts"/"followup_prompt.md", 'r') as f:
-        followup_message = f.read()
-        followup_message += log_message
-
     # actual harness code
     try:
-        # initial prompt
-        subprocess.run([*pi_cmd, task_message], check=True)
-
-        if args.paper_repli_skill in (hans_skill, harness_dir.name):
-            validate = [*exec_cmd, "python3",
-                        str(harness_dir / "scripts/paper_replication.py"),
-                        "validate-completion", "--project-dir", "case_study"]
-            max_followups = 5
-            for attempt in range(max_followups + 1):
-                result = subprocess.run(validate)
-                if result.returncode == 0:
-                    break
-                if result.returncode != 1 or attempt == max_followups:
-                    result.check_returncode()
-                subprocess.run([*pi_cmd, followup_message], check=True)
+        if args.paper_repli_skill ==  "paper-replication-hans-adapt":
+            run_loop_hans_adapt(
+                    skill_path=src_skills_path/"paper-replication-hans-adapt",
+                    iterations=args.max_followups
+                    )
     finally:
         # kill and remove container if needed
         subprocess.run(["podman", "stop", podman_container_name], check=True)
