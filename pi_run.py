@@ -39,7 +39,11 @@ def build_args():
     args = parser.parse_args()
     return args
 
-def run_loop_hans_adapt(
+log_message = """
+Document what you did in work_log.md file after every step. 
+Each entry should be in the format '[timestapm] content'
+"""
+def run_loop_hans_text_only(
         skill_path: Path,
         iterations=0,
         ):
@@ -47,9 +51,27 @@ def run_loop_hans_adapt(
 
     assume available in scope: pi_cmd, exec_cmd, harness_dir
     """
-    log_message = """
-    Document what you did in work_log.md file after every step. 
-    Each entry should be in the format '[timestapm] content'
+
+    with open(skill_path/"prompts"/"initial_prompt.md", 'r') as f:
+        task_message = f.read()
+        task_message += log_message
+    with open(skill_path/"prompts"/"followup_prompt.md", 'r') as f:
+        followup_message = f.read()
+        followup_message += log_message
+
+    # initial prompt
+    subprocess.run([*pi_cmd, task_message], check=True)
+
+    for attempt in range(iterations):
+        subprocess.run([*pi_cmd, followup_message], check=True)
+
+def run_loop_hans_adapt(
+        skill_path: Path,
+        iterations=0,
+        ):
+    """run loop
+
+    assume available in scope: pi_cmd, exec_cmd, harness_dir
     """
 
     with open(skill_path/"prompts"/"initial_prompt.md", 'r') as f:
@@ -72,38 +94,6 @@ def run_loop_hans_adapt(
         if result.returncode != 1 or attempt == iterations:
             result.check_returncode()
         subprocess.run([*pi_cmd, followup_message], check=True)
-
-def run_loop_hans_adapt_2(iterations=0):
-
-    # We need to put the messages in individual skills here. that's easier to 
-    # do without having to manage the complexity in this script
-    repli_skill_path = src_skills_path/args.paper_repli_skill
-    log_message = """
-    Document what you did in work_log.md file after every step. 
-    Each entry should be in the format '[timestapm] content'
-    """
-
-    with open(repli_skill_path/"prompts"/"initial_prompt.md", 'r') as f:
-        task_message = f.read()
-        task_message += log_message
-    with open(repli_skill_path/"prompts"/"followup_prompt.md", 'r') as f:
-        followup_message = f.read()
-        followup_message += log_message
-
-    # initial prompt
-    subprocess.run([*pi_cmd, task_message], check=True)
-
-    validate = [*exec_cmd, "python3",
-                str(harness_dir / "scripts/paper_replication.py"),
-                "validate-completion", "--project-dir", "case_study"]
-    for attempt in range(iterations):
-        result = subprocess.run(validate)
-        if result.returncode == 0:
-            break
-        if result.returncode != 1 or attempt == iterations:
-            result.check_returncode()
-        subprocess.run([*pi_cmd, followup_message], check=True)
-
 
 if __name__ == "__main__":
     args = build_args()
@@ -180,6 +170,11 @@ if __name__ == "__main__":
         if args.paper_repli_skill ==  "paper-replication-hans-adapt":
             run_loop_hans_adapt(
                     skill_path=src_skills_path/"paper-replication-hans-adapt",
+                    iterations=args.max_followups
+                    )
+        elif args.paper_repli_skill ==  "paper-replication-text-prompt-only":
+            run_loop_hans_adapt(
+                    skill_path=src_skills_path/"paper-replication-text-prompt-only",
                     iterations=args.max_followups
                     )
     finally:
