@@ -1,0 +1,8 @@
+base_dir: ${hydra:runtim.cwd}
+paper_replication_skill: paper-replication-hans-adapt
+target_paper: "./papers/Alberts - Physics-informed information field theory for modeling physical systems with uncertainty quantification.pdf"
+pi_dir: "./agents/codex/"
+pi_model : "openai-codex/gpt-6.2-astra"
+run_path: ${hydra:runtime.output_dir}
+rm_container: "true"
+max_followups: "10"
