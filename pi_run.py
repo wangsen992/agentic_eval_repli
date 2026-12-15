@@ -99,11 +99,11 @@ if __name__ == "__main__":
     args = build_args()
     paper_path = Path(args.target_paper).resolve()
     if not paper_path.exists():
-        raise FileNotFoundError(f"{paper_path.name()} not found")
+        raise FileNotFoundError(f"{paper_path.name} not found")
 
     podman_image = "repli/pi:dev"
     
-    cmd = ["podman", "run", "--rm", podman_image]
+    cmd = ["podman-hpc", "run", "--rm", podman_image]
     result = subprocess.run(cmd)
     if result.returncode != 0:
         raise FileNotFoundError(f"{podman_image} not available. Build it first")
@@ -145,7 +145,7 @@ if __name__ == "__main__":
 
     # command to start the container
     cmd = [
-            "podman", "run", "-d",
+            "podman-hpc", "run", "-d",
             "--name", podman_container_name,
             "-v", f"{pi_dir.as_posix()}:{podman_pi_dir.as_posix()}",
             "-v", f"{run_path.as_posix()}:{podman_run_path.as_posix()}",
@@ -156,7 +156,7 @@ if __name__ == "__main__":
     subprocess.run(cmd, check=True)
 
     # prepare the cmd
-    exec_cmd = ["podman", "exec", podman_container_name]
+    exec_cmd = ["podman-hpc", "exec", podman_container_name]
     pi_cmd = [
             *exec_cmd, 
             "pi", "--session", str(podman_run_path / "replication.jsonl"),
@@ -173,13 +173,13 @@ if __name__ == "__main__":
                     iterations=args.max_followups
                     )
         elif args.paper_repli_skill ==  "paper-replication-text-prompt-only":
-            run_loop_hans_adapt(
+            run_loop_hans_text_only(
                     skill_path=src_skills_path/"paper-replication-text-prompt-only",
                     iterations=args.max_followups
                     )
     finally:
         # kill and remove container if needed
-        subprocess.run(["podman", "stop", podman_container_name], check=True)
+        subprocess.run(["podman-hpc", "stop", podman_container_name], check=True)
         if args.rm_container:
-            subprocess.run(["podman", "container", "rm", podman_container_name], check=True)
+            subprocess.run(["podman-hpc", "container", "rm", podman_container_name], check=True)
     # Question: it seems the models do not strictly use figures or tables as targets.

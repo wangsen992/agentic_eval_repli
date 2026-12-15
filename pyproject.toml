@@ -6,6 +6,8 @@ build-backend = "hatchling.build"
 name = "paper-repli"
 version = "2026.12.09"
 dependencies = [
+	"llm_local[server] @ git+https://github.com/wangsen992/run-local-llm@dev/active",
+	"hydra-joblib-launcher", # parallel jobs
 ]
 requires-python = ">=3.10"
 authors = [
