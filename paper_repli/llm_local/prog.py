@@ -7,7 +7,7 @@ import logging
 from omegaconf import DictConfig, OmegaConf
 import json
 
-from llm_local.utils import build_cli_flags
+from paper_repli.llm_local.utils import build_cli_flags
 
 logger = logging.getLogger(__name__)
 

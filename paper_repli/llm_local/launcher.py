@@ -1,7 +1,7 @@
 import subprocess
 import logging
 
-from llm_local.prog import Prog
+from paper_repli.llm_local.prog import Prog
 
 logger = logging.getLogger(__name__)
 

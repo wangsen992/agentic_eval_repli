@@ -4,7 +4,7 @@ from pathlib import Path
 import logging
 import argparse
 
-from llm_local.pi_agent_base import PiAgentBase
+from paper_repli.llm_local.pi_agent_base import PiAgentBase
 
 logger = logging.getLogger(__name__)
 

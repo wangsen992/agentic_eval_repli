@@ -8,8 +8,8 @@ from pi_agent.coding import PiClient
 from pi_agent.errors import PiCommandError
 
 
-from llm_local.ping_vllm import create_models_json_from_host_n_port
-from llm_local.utils import random_string_gen
+from paper_repli.llm_local.ping_vllm import create_models_json_from_host_n_port
+from paper_repli.llm_local.utils import random_string_gen
 
 logger = logging.getLogger(__name__)
 

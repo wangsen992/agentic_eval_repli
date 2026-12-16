@@ -8,9 +8,9 @@ from omegaconf import DictConfig, OmegaConf
 import hydra
 import json
 
-from llm_local.utils import build_cli_flags
-from llm_local.prog import Prog, ProgVLLM
-from llm_local.launcher import Launcher
+from paper_repli.llm_local.utils import build_cli_flags
+from paper_repli.llm_local.prog import Prog, ProgVLLM
+from paper_repli.llm_local.launcher import Launcher
 
 logger = logging.getLogger(__name__)
 
