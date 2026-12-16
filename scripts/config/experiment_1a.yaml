@@ -1,22 +1,9 @@
 defaults:
   - _self_
 
-hydra:
-  job_logging:
-    root:
-      handlers: [file]
-  mode: MULTIRUN
-  launcher:
-    n_jobs: 8
-  sweeper:
-    params:
-      pi_model: "Qwen/Qwen3.8-27B-FP8"
-      paper_name: alberts,fu,mcclenny,sirignano 
-      paper_replication_skill: "paper-replication-hans-adapt,paper-replication-text-prompt-only"
-      seed: 1,2,3,4,5
 
 local_llm:
-  vllm: qwen_qwen38-27b-fp8 
+  vllm: dev_cyankiwi_qwen36_1gpu
 
 base_dir: ${hydra:runtime.cwd}
 seed: "1"
