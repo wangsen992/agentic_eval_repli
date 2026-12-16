@@ -26,5 +26,5 @@ fi
 sweep_dir="run/experiment_1_slurm_${SLURM_JOB_ID}"
 exec srun --ntasks=1 --cpus-per-task="$SLURM_CPUS_PER_TASK" \
     "$python_bin" -u scripts/experiment_launcher.py \
-    -m hydra/launcher=joblib hydra.launcher.n_jobs=10 \
+    -m hydra/launcher=joblib \
     "hydra.sweep.dir=$sweep_dir" "$@"

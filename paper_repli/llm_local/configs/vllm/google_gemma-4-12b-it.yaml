@@ -1,0 +1,10 @@
+defaults:
+  - base
+  - _self_
+model_name: google/gemma-4-12B-it
+kv_args:
+  served-model-name: gemma-4-12b-it
+  dtype: bfloat16
+  max-model-len: 262144
+  tool-call-parser: gemma4
+  reasoning-parser: gemma4

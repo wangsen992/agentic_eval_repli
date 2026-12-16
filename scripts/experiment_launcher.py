@@ -40,6 +40,20 @@ TIMEOUT_CLEANUP_GRACE = "60s"
 
 @hydra.main(config_path="./config", config_name="experiment_1") 
 def main(cfg: DictConfig):
+
+    if 'local_llm' in cfg:
+        llm_cmd = [
+                 sys.executable, "-m", "llm_local.serve_vllm",
+                 f"vllm={cfg.local_llm.vllm}",
+                 f"hydra.run.dir={cfg.run_path}"
+                ]
+        p_llm = subprocess.Popen(
+                    llm_cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    )
+
     
     cmd = [
             "timeout", "--foreground", "--signal=INT",

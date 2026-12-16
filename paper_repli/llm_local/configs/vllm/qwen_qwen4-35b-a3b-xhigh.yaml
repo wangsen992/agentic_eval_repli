@@ -1,0 +1,20 @@
+# Requires a Qwen4-capable vLLM build and compatible GPU kernels.
+# https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B
+defaults:
+  - base
+  - _self_
+model_name: Qwen/Qwen4-35B-A3B
+kv_args:
+  served-model-name: qwen4-35b-a3b-xhigh
+  dtype: bfloat16
+  max-model-len: 262144
+  tool-call-parser: qwen4
+  reasoning-parser: qwen4
+  # Pi may supply its own reasoning effort instead of using the default.
+  default-chat-template-kwargs: '{"reasoning_effort":"xhigh","preserve_thinking":true}'
+  reasoning-effort-map: '{"none":"xhigh","minimal":"xhigh","low":"xhigh","medium":"xhigh","high":"xhigh"}'
+flag_args:
+  - trust-remote-code
+  - enable-auto-tool-choice
+  - enable-chunked-prefill
+  - enable-prefix-caching

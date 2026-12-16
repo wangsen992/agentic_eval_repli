@@ -1,0 +1,12 @@
+defaults:
+  - base
+model_name: Qwen/Qwen3.8-27B
+kv_args:
+  served-model-name: qwen3.8-27b
+  tensor-parallel-size: 2
+  dtype: bfloat16
+  kv-cache-dtype: auto
+  max-model-len: 262144
+  tool-call-parser: qwen3_coder
+  reasoning-parser: qwen3
+  mm-encoder-tp-mode: data

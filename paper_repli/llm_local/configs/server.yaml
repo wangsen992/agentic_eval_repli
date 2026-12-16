@@ -1,0 +1,12 @@
+defaults:
+  - huggingface: default
+  - vllm: qwen_qwen38-27b-fp8
+  - slurm: default
+
+hydra:
+  run:
+    dir: ./debug
+  job:
+    chdir: true
+
+

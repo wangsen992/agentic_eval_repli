@@ -1,0 +1,13 @@
+# Requires a vLLM build with Inkling support. On Ampere, verify the
+# BF16 expert activation path and available KV capacity before the sweep.
+# https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini
+defaults:
+  - base
+  - _self_
+model_name: thinkingmachines/Inkling-2-Mini
+kv_args:
+  served-model-name: inkling-2-mini
+  dtype: bfloat16
+  max-model-len: 262144
+  tool-call-parser: inkling
+  reasoning-parser: inkling
