@@ -60,10 +60,10 @@ def run_loop_hans_text_only(
         followup_message += log_message
 
     # initial prompt
-    subprocess.run([*pi_cmd(), task_message], check=True)
+    subprocess.run([*pi_cmd(0), task_message], check=True)
 
     for attempt in range(iterations):
-        subprocess.run([*pi_cmd(), followup_message], check=True)
+        subprocess.run([*pi_cmd(attempt+1), followup_message], check=True)
 
 def run_loop_hans_adapt(
         skill_path: Path,
@@ -82,7 +82,7 @@ def run_loop_hans_adapt(
         followup_message += log_message
 
     # initial prompt
-    subprocess.run([*pi_cmd(), task_message], check=True)
+    subprocess.run([*pi_cmd(0), task_message], check=True)
 
     validate = [*exec_cmd, "python3",
                 str(harness_dir / "scripts/paper_replication.py"),
@@ -93,7 +93,7 @@ def run_loop_hans_adapt(
             break
         if result.returncode != 1 or attempt == iterations:
             result.check_returncode()
-        subprocess.run([*pi_cmd(), followup_message], check=True)
+        subprocess.run([*pi_cmd(attempt+1), followup_message], check=True)
 
 if __name__ == "__main__":
     args = build_args()
