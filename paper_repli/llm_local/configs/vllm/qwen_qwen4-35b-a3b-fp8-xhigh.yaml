@@ -1,0 +1,14 @@
+# Single H100 80 GB smoke preset; not intended for one A100 40 GB.
+# Use a Qwen4-capable vLLM build: https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B
+# Checkpoint metadata selects FP8 weights; inherited BF16 is the compute dtype.
+defaults:
+  - qwen_qwen4-35b-a3b-xhigh
+  - _self_
+model_name: Qwen/Qwen4-35B-A3B-FP8
+kv_args:
+  served-model-name: qwen4-35b-a3b-fp8-xhigh
+  tensor-parallel-size: 1
+  max-model-len: 16384
+  max-num-seqs: 1
+  kv-cache-dtype: fp8
+  attention-config.indexer_kv_dtype: fp8
