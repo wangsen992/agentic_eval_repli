@@ -45,16 +45,20 @@ def main():
         shutil.copytree(src, ws / 'skills' / ('paper-replication' if src == skill else src.name))
 
     # Share private home/tmp across exec calls in this run, not with the login account.
+    def pi_cmd(n:int):
+        cmd = [*execute, 'pi', '--session', f'{WORK}/replication_{n}.jsonl']
+        if a.pi_model:
+            cmd += ['--model', a.pi_model]
+        return cmd
+
     with tempfile.TemporaryDirectory(prefix='pi-apptainer-') as scratch:
         execute = ['apptainer', 'exec', '--containall', '--no-mount', 'hostfs,bind-paths',
                    '--workdir', scratch, '--bind', f'{agent}:/workspace/pi:rw',
                    '--bind', f'{run}:{WORK}:rw', '--pwd', f'{WORK}/workspace',
+                   '--bind', '/etc/resolv.conf:/etc/resolv.conf:ro',
                    '--env', 'PI_CODING_AGENT_DIR=/workspace/pi', str(image)]
-        pi = [*execute, 'pi', '--session', f'{WORK}/replication.jsonl']
-        if a.pi_model:
-            pi += ['--model', a.pi_model]
-        subprocess.run([*pi, '-p', initial], check=True)
-        for _ in range(a.max_followups):
+        subprocess.run([*pi_cmd(0), '-p', initial], check=True)
+        for attempt in range(a.max_followups):
             if a.paper_repli_skill == ADAPT:
                 result = subprocess.run([*execute, 'python3', 'skills/paper-replication/scripts/paper_replication.py',
                                          'validate-completion', '--project-dir', 'case_study'])
@@ -62,7 +66,7 @@ def main():
                     break
                 if result.returncode != 1:
                     result.check_returncode()
-            subprocess.run([*pi, '-p', followup], check=True)
+            subprocess.run([*pi_cmd(attempt+1), '-p', followup], check=True)
 
 
 if __name__ == '__main__':
