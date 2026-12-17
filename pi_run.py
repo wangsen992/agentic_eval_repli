@@ -60,10 +60,10 @@ def run_loop_hans_text_only(
         followup_message += log_message
 
     # initial prompt
-    subprocess.run([*pi_cmd, task_message], check=True)
+    subprocess.run([*pi_cmd(), task_message], check=True)
 
     for attempt in range(iterations):
-        subprocess.run([*pi_cmd, followup_message], check=True)
+        subprocess.run([*pi_cmd(), followup_message], check=True)
 
 def run_loop_hans_adapt(
         skill_path: Path,
@@ -82,7 +82,7 @@ def run_loop_hans_adapt(
         followup_message += log_message
 
     # initial prompt
-    subprocess.run([*pi_cmd, task_message], check=True)
+    subprocess.run([*pi_cmd(), task_message], check=True)
 
     validate = [*exec_cmd, "python3",
                 str(harness_dir / "scripts/paper_replication.py"),
@@ -93,7 +93,7 @@ def run_loop_hans_adapt(
             break
         if result.returncode != 1 or attempt == iterations:
             result.check_returncode()
-        subprocess.run([*pi_cmd, followup_message], check=True)
+        subprocess.run([*pi_cmd(), followup_message], check=True)
 
 if __name__ == "__main__":
     args = build_args()
@@ -157,13 +157,15 @@ if __name__ == "__main__":
 
     # prepare the cmd
     exec_cmd = ["podman-hpc", "exec", podman_container_name]
-    pi_cmd = [
-            *exec_cmd, 
-            "pi", "--session", str(podman_run_path / "replication.jsonl"),
-            ]
-    if args.pi_model:
-        pi_cmd.extend(["--model", args.pi_model])
-    pi_cmd.append("-p")
+    def pi_cmd(n:int):
+        cmd = [
+                *exec_cmd, 
+                "pi", "--session", str(podman_run_path / f"replication_{n}.jsonl"),
+                ]
+        if args.pi_model:
+            cmd.extend(["--model", args.pi_model])
+        cmd.append("-p")
+        return cmd
 
     # actual harness code
     try:
