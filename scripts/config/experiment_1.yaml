@@ -8,6 +8,8 @@ hydra:
   mode: MULTIRUN
   launcher:
     n_jobs: 10
+  sweep:
+    dir: ./run/experiment
   sweeper:
     params:
       pi_model: "openai-codex/gpt-6.2-astra,openai-codex/gpt-6.2-sol"
@@ -15,6 +17,7 @@ hydra:
       paper_replication_skill: "paper-replication-hans-adapt,paper-replication-text-prompt-only"
       seed: 1,2,3,4,5
 
+container: apptainer
 base_dir: ${hydra:runtime.cwd}
 seed: "1"
 paper_replication_skill: paper-replication-hans-adapt
