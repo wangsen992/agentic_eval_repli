@@ -1,18 +1,29 @@
 defaults:
   - _self_
 
+hydra:
+  job_logging:
+    root:
+      handlers: [file]
+  mode: MULTIRUN
+  launcher:
+    n_jobs: 4
+  sweep:
+    dir: ./run/experiment_1a
+  sweeper:
+    params:
+      paper_name: alberts,fu,mcclenny,sirignano 
+      paper_replication_skill: "paper-replication-hans-adapt,paper-replication-text-prompt-only"
+      seed: 1,2,3,4,5
 
-local_llm:
-  vllm: dev_cyankiwi_qwen36_1gpu
-
+container: apptainer
 base_dir: ${hydra:runtime.cwd}
 seed: "1"
 paper_replication_skill: paper-replication-hans-adapt
 target_paper_dir: "${base_dir}/papers"
 paper_name: "alberts"
 target_paper: "${target_paper_dir}/${paper_name}.pdf"
-pi_dir: "${base_dir}/pi_dirs/codex-${seed}/"
-pi_model : "openai-codex/gpt-6.2-astra"
+pi_dir: ???  # supplied by the outer launcher
 run_path: ${hydra:runtime.output_dir}
 rm_container: "true"
 max_followups: "10"

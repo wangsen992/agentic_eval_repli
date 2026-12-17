@@ -12,7 +12,7 @@ set -euo pipefail
 
 # Submit from the repository root: sbatch -A ACCOUNT scripts/submit_experiment.sh
 cd "${SLURM_SUBMIT_DIR:?Submit this script with sbatch from the repository root}"
-if [[ ! -f scripts/experiment_launcher.py ]]; then
+if [[ ! -f scripts/run_experiment.py ]]; then
     echo "Submit this script from the repository root." >&2
     exit 1
 fi
@@ -25,6 +25,6 @@ fi
 
 sweep_dir="run/experiment_1_slurm_${SLURM_JOB_ID}"
 exec srun --ntasks=1 --cpus-per-task="$SLURM_CPUS_PER_TASK" \
-    "$python_bin" -u scripts/experiment_launcher.py \
+    "$python_bin" -u scripts/run_experiment.py \
     -m hydra/launcher=joblib \
     "hydra.sweep.dir=$sweep_dir" "$@"

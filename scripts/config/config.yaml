@@ -1,0 +1,7 @@
+defaults:
+  - _self_
+
+run_path: ${hydra:runtime.output_dir}
+container: apptainer
+vllm: dev_cyankiwi_qwen36_1gpu
+experiment: experiment_1a

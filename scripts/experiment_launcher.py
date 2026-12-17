@@ -1,84 +1,33 @@
-"""Experiment launcher for one model
-
-It's easier when we need to host local models
-
-example:
-```python
-python scripts/experiment_launcher.py \
-        -m hydra/launcher=joblib \
-        hydra.sweep.dir=run/experiment_1 
-"""
-
-import sys
-import hydra
-from omegaconf import OmegaConf, DictConfig
-from pathlib import Path
+"""Start one optional vLLM server around the entire agent sweep."""
 import subprocess
-import logging
+import sys
+from pathlib import Path
 
-logger = logging.getLogger(__name__)
+import hydra
+from omegaconf import DictConfig
 
-repo_path = Path(__file__).parent.parent
+from local_pi_config import local_profile
 
-run_script = repo_path / "pi_run.py"
-MAX_RUN_TIME = "2h"
-TIMEOUT_CLEANUP_GRACE = "60s"
+REPO = Path(__file__).resolve().parent.parent
 
-# Choose array of models, papers, harnesses, whether start vllm, 
-# 
-#  --paper-repli-skill PAPER_REPLI_SKILL
-#                        paper replication skill copied into workspace
-#  --target-paper TARGET_PAPER
-#                        target paper to replicate
-#  --pi-dir PI_DIR       pi auth to use in container
-#  --pi-model PI_MODEL   model to use in container
-#  --run-path RUN_PATH   run directory
-#  --rm-container RM_CONTAINER
-#                        remove container image
-#  --max-followups MAX_FOLLOWUPS
-#                        num of follow-up prompts
 
-@hydra.main(config_path="./config", config_name="experiment_1") 
+def run_experiment(cfg, pi_dir=None):
+    cmd = [sys.executable, '-u', str(REPO / 'scripts/run_experiment.py'),
+           '--config-name', cfg.experiment, '-m', 'hydra/launcher=joblib',
+           f'++container={cfg.container}', f'hydra.sweep.dir={cfg.run_path}/agents']
+    if pi_dir is not None:
+        cmd.append(f'pi_dir={pi_dir}')
+    subprocess.run(cmd, cwd=REPO, check=True)
+
+
+@hydra.main(version_base=None, config_path='config', config_name='config')
 def main(cfg: DictConfig):
+    if cfg.get('vllm'):
+        with local_profile(REPO, cfg.run_path, cfg.vllm) as pi_dir:
+            run_experiment(cfg, pi_dir)
+    else:
+        run_experiment(cfg)
 
-    if 'local_llm' in cfg:
-        llm_cmd = [
-                 sys.executable, "-m", "llm_local.serve_vllm",
-                 f"vllm={cfg.local_llm.vllm}",
-                 f"hydra.run.dir={cfg.run_path}"
-                ]
-        p_llm = subprocess.Popen(
-                    llm_cmd,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                    )
 
-    
-    cmd = [
-            "timeout", "--foreground", "--signal=INT",
-            f"--kill-after={TIMEOUT_CLEANUP_GRACE}", MAX_RUN_TIME,
-            sys.executable, "-u", run_script.as_posix(),
-            "--paper-repli-skill", cfg.paper_replication_skill,
-            "--target-paper", cfg.target_paper,
-            "--pi-dir", cfg.pi_dir,
-            "--pi-model", cfg.pi_model,
-            "--run-path", cfg.run_path,
-            "--rm-container", cfg.rm_container,
-            "--max-followups", cfg.max_followups
-            ]
-    with subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            ) as proc:
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            logger.info("%s", line.rstrip("\r\n"))
-
-        if returncode := proc.wait():
-            raise subprocess.CalledProcessError(returncode, cmd)
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
